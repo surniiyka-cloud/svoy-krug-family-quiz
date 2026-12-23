@@ -1,0 +1,38 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build standalone game
+        run: python scripts/build.py
+      - name: Check JavaScript
+        run: |
+          node --check .build/bundle.js
+          node --check .build/phone.js
+      - name: Test game, audio and editor
+        run: |
+          node tests/game.cjs
+          node tests/audio.cjs
+          node tests/editor.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: svoy-krug-game
+          path: dist/
+          retention-days: 30
