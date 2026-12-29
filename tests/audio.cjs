@@ -8,7 +8,7 @@ const run=s=>vm.runInContext(s,context);run("render=()=>{};beep=()=>{};toast=()=
 function fresh(){getEl('gameMode').value='turn';getEl('count').value='4';getEl('roundCount').value='3';getEl('firstBoard').value='0';getEl('seconds').value='45';getEl('negative').checked=true;getEl('specials').checked=false;getEl('modifiers').checked=false;run('newGame();state.roundPos=2');clips.length=0;timeouts.length=0}
 const flush=()=>new Promise(setImmediate);
 (async()=>{
- run("Object.assign(qMap.b2c0q0,{kind:'text',audioTiming:'answer',track:123,preview:'test.mp3',value:300});Object.assign(qMap.b2c5q3,{kind:'audio',audioTiming:'question',track:456,preview:'test.mp3'})");
+ run("Object.assign(qMap.b2c0q0,{kind:'text',audioTiming:'answer',track:123,preview:'test.mp3',audioSrc:null,answerClipSeconds:30,value:300});Object.assign(qMap.b2c5q3,{kind:'audio',audioTiming:'question',track:456,preview:'test.mp3',audioSrc:null,clipSeconds:15})");
  const facts=run("BANK.questions.filter(q=>q.audioTiming==='answer')");
  for(const q of facts){assert.notEqual(q.kind,'audio');assert(!run(`contentView(BANK.questions.find(q=>q.id==='${q.id}'))`).includes('playClip()'))}
  fresh();run("selectQuestion('b2c0q0')");assert.equal(clips.length,0);assert(run('timer!==null'));
