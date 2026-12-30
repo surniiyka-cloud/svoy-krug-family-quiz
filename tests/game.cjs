@@ -21,8 +21,17 @@ for(const mode of ['turn','speed']){
   run('nextRound()');
  }
  assert.equal(run('state.history.length'),120);
- assert.equal(run('state.phase'),'finalEliminate');
+ assert.equal(run('state.phase'),'finish');
+ assert(run('finishView().includes("А теперь парная игра")'));
+ assert.equal(run('publicState().label'),'А теперь парная игра');
+ assert.equal(run('state.players.reduce((sum,p)=>sum+p.score,0)'),run('BANK.questions.reduce((sum,q)=>sum+q.value,0)'));
 }
+for(const count of [1,2,3]){
+ fresh(false,'turn');run(`state.roundIds=Array.from({length:${count}},(_,i)=>i);state.roundPos=${count-1};state.phase='roundEnd';nextRound()`);
+ assert.equal(run('state.phase'),'finish');assert(run('finishView().includes("А теперь парная игра")'));
+}
+fresh(false,'turn');run("state.phase='finalBet';state.players[0].score=123;save();state=readSave()");
+assert.equal(run('state.phase'),'finish');assert.equal(run('state.players[0].score'),123);
 for(const q of school){
  fresh(false,'turn');run(`state.roundPos=${q.board};selectQuestion('${q.id}');choose('${q.options.find(o=>o.id!==q.correctChoice).id}');startTurnResponse()`);
  assert.equal(run('player("p0").score'),-q.value,q.id);
